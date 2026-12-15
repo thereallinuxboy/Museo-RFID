@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "Progetto Museo RFID",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": -30, "left": 20, "attrs": {} },
+    {
+      "type": "chip-fm506-sim",
+      "id": "rfid",
+      "top": 20,
+      "left": 280,
+      "attrs": { "tag1": "0", "tag2": "0", "tag3": "0", "distanceCm": "250" }
+    },
+    { "type": "wokwi-led", "id": "led1", "top": -100, "left": 60, "attrs": { "color": "green" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": -75, "left": 105, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "led2", "top": -100, "left": 200, "attrs": { "color": "blue" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": -75, "left": 245, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "rfid:VCC", "esp:3V3", "red", [] ],
+    [ "rfid:GND", "esp:GND.1", "black", [] ],
+    [ "rfid:TX", "esp:RX2", "green", [] ],
+    [ "rfid:RX", "esp:TX2", "blue", [] ],
+    [ "esp:D2", "r1:2", "green", [] ],
+    [ "r1:1", "led1:A", "green", [] ],
+    [ "led1:C", "esp:GND.1", "black", [] ],
+    [ "rfid:EN", "esp:D4", "orange", [] ],
+    [ "esp:D5", "r2:2", "blue", [] ],
+    [ "r2:1", "led2:A", "blue", [] ],
+    [ "led2:C", "esp:GND.1", "black", [] ]
+  ],
+  "serialMonitor": { "display": "terminal", "newline": "lf" },
+  "dependencies": {}
+}

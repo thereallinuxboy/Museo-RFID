@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Museo RFID — Sito Operativo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Sito del Museo</h1>
+        <p id="saluto-utente" style="margin:6px 0 0;color:#596672;"></p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span class="badge" id="badge-ruolo" hidden></span>
+        <a class="btn" id="link-accesso" href="{{ accesso_url }}">Torna all’accesso</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="kpi">
+        <div><b id="k-presenti">0</b><span>biglietti nelle sale ora</span></div>
+        <div><b id="k-biglietti">0</b><span>biglietti visti</span></div>
+        <div><b id="k-oggi">0</b><span>eventi oggi</span></div>
+        <div><b id="k-totale">0</b><span>eventi totali</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 8px;">Ultimi eventi registrati</h2>
+      <table>
+        <thead>
+          <tr><th>Ora</th><th>Sala</th><th>Evento</th><th>EPC</th><th>RSSI</th></tr>
+        </thead>
+        <tbody id="corpo-eventi"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "FM-506 UHF (SIMULATORE)",
+  "author": "Progetto Museo RFID",
+  "pins": [
+    "VCC",
+    "GND",
+    "TX",
+    "RX",
+    "EN"
+  ],
+  "controls": [
+    {
+      "id": "tag1",
+      "label": "Biglietto 1 (0=assente, 1=presente)",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "id": "tag2",
+      "label": "Biglietto 2 (0=assente, 1=presente)",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "id": "tag3",
+      "label": "Biglietto 3 (0=assente, 1=presente)",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    },
+    {
+      "id": "distanceCm",
+      "label": "Distanza simulata (cm)",
+      "type": "range",
+      "min": 0,
+      "max": 300,
+      "step": 10
+    }
+  ]
+}
