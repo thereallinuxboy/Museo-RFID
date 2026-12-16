@@ -2,6 +2,7 @@
   "use strict";
 
   const SITO_MUSEO_URL = window.SITO_MUSEO_URL;
+  const BASE = window.ACCESSO_BASE || "";
 
   const tabLogin = document.getElementById("tab-login");
   const tabReg = document.getElementById("tab-reg");
@@ -91,7 +92,7 @@
 
   formLogin.addEventListener("submit", (e) => {
     e.preventDefault();
-    inviaForm(formLogin, "/api/accedi", {
+    inviaForm(formLogin, BASE + "/api/accedi", {
       username: document.getElementById("login-user").value.trim(),
       password: document.getElementById("login-pass").value
     }, "Errore durante l'accesso");
@@ -99,7 +100,7 @@
 
   formReg.addEventListener("submit", (e) => {
     e.preventDefault();
-    inviaForm(formReg, "/api/registrati", {
+    inviaForm(formReg, BASE + "/api/registrati", {
       username: document.getElementById("reg-user").value.trim(),
       password: document.getElementById("reg-pass").value,
       ruolo_lavoro: document.getElementById("reg-ruolo").value,
@@ -117,7 +118,7 @@
       if (bottone) bottone.disabled = true;
 
       try {
-        const res = await fetch("/api/recupera", {
+        const res = await fetch(BASE + "/api/recupera", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

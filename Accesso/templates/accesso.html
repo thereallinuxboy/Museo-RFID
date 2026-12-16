@@ -114,7 +114,10 @@
     </div>
   </main>
 
-  <script>window.SITO_MUSEO_URL = {{ sito_museo_url | tojson }};</script>
+  <script>
+    window.SITO_MUSEO_URL = {{ sito_museo_url | tojson }};
+    window.ACCESSO_BASE = {{ request.script_root | tojson }};  // "" da solo, "/accesso" con wsgi.py
+  </script>
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
