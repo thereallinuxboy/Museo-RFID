@@ -56,9 +56,9 @@
   }
 
   function vaiAlSito(data) {
+    // redirect_url contiene un token firmato dal server: nome e ruolo non
+    // vengono più passati in chiaro nell'URL.
     const url = urlDestinazioneSicuro(data.redirect_url);
-    url.searchParams.set("utente", data.utente.username);
-    url.searchParams.set("ruolo", data.utente.ruolo_lavoro);
     window.location.href = url.toString();
   }
 

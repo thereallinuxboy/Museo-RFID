@@ -2,7 +2,9 @@ import os
 import re
 import sqlite3
 from datetime import datetime, timezone
+import secrets
 from flask import Flask, jsonify, render_template, request, session
+from itsdangerous import URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -12,6 +14,40 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DB = os.path.abspath(os.path.join(BASE_DIR, "..", "Server", "museo.db"))
 DATABASE = os.environ.get("MUSEO_DB_FILE", DEFAULT_DB)
 SITO_MUSEO_URL = os.environ.get("SITO_MUSEO_URL", "http://127.0.0.1:5002")
+SECRET_FILE = os.path.join(os.path.dirname(os.path.abspath(DATABASE)), ".museo_secret")
+
+
+def segreto_condiviso():
+    """Segreto condiviso con SitoMuseo per firmare i token di accesso.
+
+    Usa MUSEO_SHARED_SECRET se impostato, altrimenti un file generato una volta
+    accanto al database (letto anche da SitoMuseo).
+    """
+    env = os.environ.get("MUSEO_SHARED_SECRET")
+    if env:
+        return env
+    os.makedirs(os.path.dirname(SECRET_FILE), exist_ok=True)
+    try:
+        fd = os.open(SECRET_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    with open(SECRET_FILE) as f:
+        return f.read().strip()
+
+
+firmatore = URLSafeTimedSerializer(segreto_condiviso(), salt="museo-accesso")
+
+
+def url_ingresso_sito(utente_id, username, ruolo):
+    token = firmatore.dumps({
+        "id": utente_id,
+        "username": username,
+        "ruolo": ruolo,
+        "nonce": secrets.token_urlsafe(16),
+    })
+    return SITO_MUSEO_URL.rstrip("/") + "/entra?token=" + token
 
 
 def connect():
@@ -94,7 +130,7 @@ def api_registrati():
     return jsonify(
         ok=True,
         utente={"id": utente_id, "username": username, "ruolo_lavoro": ruolo_lavoro},
-        redirect_url=SITO_MUSEO_URL,
+        redirect_url=url_ingresso_sito(utente_id, username, ruolo_lavoro),
     ), 201
 
 
@@ -119,7 +155,7 @@ def api_accedi():
     return jsonify(
         ok=True,
         utente={"id": row["id"], "username": row["username"], "ruolo_lavoro": row["ruolo_lavoro"]},
-        redirect_url=SITO_MUSEO_URL,
+        redirect_url=url_ingresso_sito(row["id"], row["username"], row["ruolo_lavoro"]),
     )
 
 

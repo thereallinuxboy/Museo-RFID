@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Museo — Accesso e Registrazione</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon/logo-comune.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></link>
 </head>
 
 <body>
@@ -60,7 +61,7 @@
         </select>
       </label>
       <label>Risposta di sicurezza
-        <input type="text" id="reg-risposta" autocomplete="off" required placeholder="es. Fido">
+        <input type="password" id="reg-risposta" autocomplete="off" required placeholder="es. Fido">
       </label>
 
       <button class="btn-primary" type="submit">Crea account ed entra</button>
@@ -89,7 +90,7 @@
         </select>
       </label>
       <label>Risposta di sicurezza
-        <input type="text" id="rec-risposta" autocomplete="off" required>
+        <input type="password" id="rec-risposta" autocomplete="off" required>
       </label>
       <label>Nuova Password (min. 6 caratteri)
         <input type="password" id="rec-nuova-pass" autocomplete="off" minlength="6" required>
