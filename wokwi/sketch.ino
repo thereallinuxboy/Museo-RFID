@@ -16,7 +16,7 @@
 const char *SERVER_BASE = "https://museo-rfid.onrender.com";
 // Deve essere uguale a RFID_API_KEY sul server.
 // ATTENZIONE: se il progetto Wokwi e' pubblico, la chiave e' visibile a tutti.
-const char *API_KEY = "9xY6puoLHmw9MMmhTkmd5rB5EP9xIA24QGS8ljp4ZTI";
+const char *API_KEY = "INSERISCI_API_KEY";
 
 const char *WIFI_SSID = "Wokwi-GUEST";
 const char *WIFI_PASSWORD = "";

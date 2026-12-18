@@ -5,3 +5,6 @@ node_modules/
 __pycache__/
 Server/museo.db
 Server/.museo_secret
+*.pyc
+.venv/
+venv/
