@@ -47,5 +47,6 @@ Finché `API_KEY` vale `INSERISCI_API_KEY` lo sketch non invia nulla.
 | Endpoint | Uso | Protezione |
 |---|---|---|
 | `POST /api/eventi` | Eventi dai lettori | Header `X-API-Key` |
-| `POST /api/sensori/stato` | Stato dei lettori | Header `X-API-Key` |
+| `GET /api/sensori/stato` | I lettori chiedono se devono restare attivi | Header `X-API-Key` |
+| `GET /health` | Controllo che il servizio sia attivo | Nessuna |
 | `/`, `/api/dati`, `/api/sensori`, `/api/export.csv` | Dashboard | Login operatore |
