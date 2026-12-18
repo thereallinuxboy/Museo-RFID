@@ -13,7 +13,7 @@
 // ---------------------------------------------------------------------------
 // Configurazione
 // ---------------------------------------------------------------------------
-const char *SERVER_BASE = "https://prova-df26.onrender.com";
+const char *SERVER_BASE = "https://museo-rfid.onrender.com";
 // Deve essere uguale a RFID_API_KEY sul server.
 // ATTENZIONE: se il progetto Wokwi e' pubblico, la chiave e' visibile a tutti.
 const char *API_KEY = "9xY6puoLHmw9MMmhTkmd5rB5EP9xIA24QGS8ljp4ZTI";
@@ -58,7 +58,7 @@ uint32_t sendDelay = INVIO_MIN_MS;
 uint32_t lastWifiRetry = 0;
 uint32_t lastStatePoll = 0;
 
-// I biglietti di prova: devono coincidere con epc_table[] in chip.c
+// I biglietti di prova: devono coincidere con epc_table[] in fm506-sim.chip.c
 struct Visitor {
   const char *epc;
   uint32_t lastSeen;

@@ -1,5 +1,6 @@
 {
-  "name": "FM-506 UHF (SIMULATORE)",
+  "$schema": "https://wokwi.com/schemas/chip.json",
+  "name": "FM-506 UHF Simulator",
   "author": "Progetto Museo RFID",
   "pins": [
     "VCC",
