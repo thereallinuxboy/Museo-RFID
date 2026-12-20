@@ -110,3 +110,16 @@ tr.nuovo td{animation:lampo 2.4s ease-out}
 /* operatore connesso (aggiunto per il login) */
 .operatore{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
 .badge{display:inline-block;border-radius:20px;padding:2px 11px;font-size:.82rem;background:var(--ok-bg);color:var(--ok);font-weight:600}
+
+/* stili prima scritti inline nell'HTML */
+.pianta+.kpi{margin-top:22px}
+.didascalia{font-size:.82rem}
+.riga-agg{margin-top:12px;margin-bottom:0}
+.sala{border:0;border-left:2px solid var(--ink);font:inherit;color:inherit;text-align:left}
+.sala:first-child{border-left:0}
+@media(max-width:620px){.sala{border-left:0;border-top:2px solid var(--ink)}.sala:first-child{border-top:0}}
+
+/* lettore che non risponde e permessi sui sensori */
+.offline{display:block;margin-top:4px;color:var(--ko);font-size:.82rem}
+.permesso{margin-top:10px;font-size:.88rem}
+.modo button:disabled{cursor:not-allowed;opacity:.6}

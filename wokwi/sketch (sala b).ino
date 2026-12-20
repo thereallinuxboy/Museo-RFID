@@ -166,7 +166,8 @@ void setSensors(bool on) {
 
 void pollSensorState() {
   HTTPClient http;
-  if (!beginRequest(http, url("/api/sensori/stato"))) return;
+  // lettore e boot_id fanno da "battito": il server capisce se il lettore e' acceso
+  if (!beginRequest(http, url("/api/sensori/stato") + "?lettore=" + DEVICE_ID + "&boot_id=" + bootId)) return;
   const int status = http.GET();
   const String body = (status > 0) ? http.getString() : "";
   endRequest(http);

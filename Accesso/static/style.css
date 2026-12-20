@@ -8,9 +8,13 @@ body {
   display: grid;
   place-items: center;
   align-items: stretch;     
-  justify-items: end;      
+  justify-items: start;      
   padding: 14px 180px;
-  background: #004444;
+  /*background: #004444;*/
+  background-image: url(image_1a22196.jpg);
+  background-repeat: no-repeat; 
+  background-position: center 50px;
+  background-size:1920px  1110px;
   color: #2b1717;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -122,4 +126,23 @@ input, select {
 .small-link {
   font-size: 0.84rem;
   font-weight: 500;
+}
+.errore.successo {
+  color: #16756a;
+}
+
+.nota {
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  color: #596672;
+}
+
+/* Schermi stretti: i 180px di margine laterale schiacciavano il modulo */
+@media (max-width: 760px) {
+  body {
+    padding: 14px;
+    justify-items: center;
+    background-size: cover;
+    background-position: center;
+  }
 }

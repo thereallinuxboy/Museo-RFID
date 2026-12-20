@@ -25,14 +25,14 @@
 <section class="panel" aria-labelledby="t-pianta">
   <div class="testa"><h2 id="t-pianta">Chi c’è in ogni sala</h2><span class="muted" id="filtro-info">Tocca una sala per filtrare le tabelle</span></div>
   <div class="pianta" id="pianta"></div>
-  <div class="kpi" style="margin-top:22px">
+  <div class="kpi">
     <div><b id="k-presenti">0</b><span>biglietti rilevati ora</span></div>
-    <div><b id="k-biglietti">0</b><span>biglietti visti di recente</span></div>
+    <div><b id="k-biglietti">0</b><span>biglietti visti oggi</span></div>
     <div><b id="k-oggi">0</b><span>eventi oggi</span></div>
     <div><b id="k-totale">0</b><span>eventi totali</span></div>
   </div>
   <svg id="spark" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Eventi al minuto negli ultimi 30 minuti"></svg>
-  <p class="muted" style="font-size:.82rem">Eventi al minuto, ultimi 30 minuti.</p>
+  <p class="muted didascalia">Eventi al minuto, ultimi 30 minuti.</p>
 </section>
 
 <div class="due">
@@ -55,11 +55,12 @@
       <button class="btn" type="submit">Salva programma</button>
     </form>
     <p id="msg" role="status"></p>
+    {% if not puo_sensori %}<p class="muted permesso">Puoi vedere lo stato dei sensori, ma solo {{ ruoli_sensori | join(" e ") }} possono modificarli.</p>{% endif %}
   </section>
 
   <section class="panel" aria-labelledby="t-agg">
     <h2 id="t-agg">Aggiornamento</h2>
-    <div class="riga" style="margin-top:12px;margin-bottom:0">
+    <div class="riga riga-agg">
       <label>Ogni
         <select id="intervallo">
           <option value="0">Solo manuale</option><option value="2">2 secondi</option>
@@ -96,6 +97,6 @@
 </main>
 <div id="toasts" aria-live="polite"></div>
 
-<script>window.ACCESSO_URL = {{ accesso_url | tojson }};</script>
+<script>window.ACCESSO_URL = {{ accesso_url | tojson }}; window.PUO_SENSORI = {{ puo_sensori | tojson }};</script>
 <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body></html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Museo — Accesso e Registrazione</title>
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon/logo-comune.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></link>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -13,51 +13,48 @@
     <h1>Portale Museo</h1>
 
     <p class="notifica">
-      <strong>Notifica di accesso:</strong> accedi o crea il tuo account per entrare nel sito del museo. L’accesso viene richiesto a ogni apertura.
+      <strong>Notifica di accesso:</strong> accedi con il tuo account per entrare nel sito del museo.
+      La sessione termina quando esci o chiudi il browser (al massimo dopo 8 ore).
     </p>
 
     <!-- Form di Accesso -->
     <form id="form-login">
       <label>Username
-        <input type="text" id="login-user" autocomplete="off" required>
+        <input type="text" id="login-user" autocomplete="username" required>
       </label>
       <label>Password
-        <input type="password" id="login-pass" autocomplete="off" required>
+        <input type="password" id="login-pass" autocomplete="current-password" required>
       </label>
 
       <button class="btn-primary" type="submit">Accedi al sito</button>
 
       <div class="forgot-wrapper">
-        <button type="button" id="tab-recupero" class="btn-link small-link">Username o password dimenticati?</button>
+        <button type="button" id="tab-recupero" class="btn-link small-link">Password dimenticata?</button>
       </div>
     </form>
 
-    <!-- Form di Registrazione (unico, con tutti i campi) -->
+    {% if registrazione_attiva %}
+    <!-- Form di Registrazione: serve il codice di invito dato dal responsabile -->
     <form id="form-reg" hidden>
+      <label>Codice di invito
+        <input type="password" id="reg-codice" autocomplete="off" required placeholder="Te lo dà il responsabile del museo">
+      </label>
       <label>Username (deve essere univoco)
-        <input type="text" id="reg-user" autocomplete="off" required placeholder="es. giulia.verdi">
+        <input type="text" id="reg-user" autocomplete="username" required placeholder="es. giulia.verdi">
       </label>
       <label>Password (min. 6 caratteri)
-        <input type="password" id="reg-pass" autocomplete="off" minlength="6" required>
+        <input type="password" id="reg-pass" autocomplete="new-password" minlength="6" required>
       </label>
       <label>Ruolo di lavoro
         <select id="reg-ruolo" required>
           <option value="">Seleziona un ruolo...</option>
-          <option value="Curatore">Curatore</option>
-          <option value="Conservatore">Conservatore</option>
-          <option value="Guida museale">Guida museale</option>
-          <option value="Biglietteria">Biglietteria</option>
-          <option value="Tecnico sensori">Tecnico sensori</option>
-          <option value="Operatore di sala">Operatore di sala</option>
+          {% for ruolo in ruoli %}<option value="{{ ruolo }}">{{ ruolo }}</option>{% endfor %}
         </select>
       </label>
-      <label>Domanda di sicurezza (per recupero account)
+      <label>Domanda di sicurezza (per recuperare la password)
         <select id="reg-domanda" required>
           <option value="">Scegli una domanda...</option>
-          <option value="animale">Nome del tuo primo animale domestico?</option>
-          <option value="citta">Città di nascita di tua madre?</option>
-          <option value="scuola">Nome della tua scuola elementare?</option>
-          <option value="opera">La tua opera d'arte preferita?</option>
+          {% for chiave, testo in domande.items() %}<option value="{{ chiave }}">{{ testo }}</option>{% endfor %}
         </select>
       </label>
       <label>Risposta di sicurezza
@@ -66,46 +63,41 @@
 
       <button class="btn-primary" type="submit">Crea account ed entra</button>
     </form>
+    {% endif %}
 
     <!-- Form di Recupero (nascosto all'avvio) -->
     <form id="form-recupero" hidden>
-      <label>Il tuo Ruolo di lavoro
-        <select id="rec-ruolo" required>
-          <option value="">Seleziona il tuo ruolo...</option>
-          <option value="Curatore">Curatore</option>
-          <option value="Conservatore">Conservatore</option>
-          <option value="Guida museale">Guida museale</option>
-          <option value="Biglietteria">Biglietteria</option>
-          <option value="Tecnico sensori">Tecnico sensori</option>
-          <option value="Operatore di sala">Operatore di sala</option>
-        </select>
+      <label>Username
+        <input type="text" id="rec-user" autocomplete="username" required>
       </label>
       <label>Domanda di sicurezza scelta
         <select id="rec-domanda" required>
           <option value="">Seleziona la domanda...</option>
-          <option value="animale">Nome del tuo primo animale domestico?</option>
-          <option value="citta">Città di nascita di tua madre?</option>
-          <option value="scuola">Nome della tua scuola elementare?</option>
-          <option value="opera">La tua opera d'arte preferita?</option>
+          {% for chiave, testo in domande.items() %}<option value="{{ chiave }}">{{ testo }}</option>{% endfor %}
         </select>
       </label>
       <label>Risposta di sicurezza
         <input type="password" id="rec-risposta" autocomplete="off" required>
       </label>
-      <label>Nuova Password (min. 6 caratteri)
-        <input type="password" id="rec-nuova-pass" autocomplete="off" minlength="6" required>
+      <label>Nuova password (min. 6 caratteri)
+        <input type="password" id="rec-nuova-pass" autocomplete="new-password" minlength="6" required>
       </label>
-      <button class="btn-primary" type="submit">Ripristina e mostra Username</button>
+      <button class="btn-primary" type="submit">Imposta la nuova password</button>
+      <p class="nota">Hai dimenticato lo username? Chiedilo al responsabile del museo.</p>
     </form>
 
     <p class="errore" id="errore" role="alert"></p>
 
     <!-- Scritte in basso che si alternano -->
     <div class="footer-link">
+      {% if registrazione_attiva %}
       <div class="switch-row">
         <span>Non hai un account?</span>
         <button type="button" id="tab-reg" class="btn-link" aria-selected="false">Crea account</button>
       </div>
+      {% else %}
+      <p class="nota">Per avere un account chiedi al responsabile del museo.</p>
+      {% endif %}
 
       <div class="switch-row">
         <span>Hai già un account?</span>

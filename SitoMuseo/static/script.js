@@ -3,6 +3,7 @@
   var $ = function(s){ return document.querySelector(s); };
   var NOMI = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
   var SALE = ["Sala A","Sala B","Sala C"];
+  var PUO = !!window.PUO_SENSORI;           /* il server controlla comunque il ruolo */
   var st = {dati:null, sala:null, q:"", maxId:null, cfg:null, timer:null, rimasti:0, ogni:5, inCorso:false, ultima:null};
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
@@ -75,8 +76,9 @@
         return '<span class="punto' + (fresco ? " fresco" : "") + '" title="' + esc(p.epc) + '">' + esc(breve(p.epc)) + "</span>";
       }).join("");
       var piu = s.epc.length > 14 ? '<span class="vuota">+' + (s.epc.length - 14) + "</span>" : "";
-      return '<button type="button" class="sala" data-sala="' + nome + '" aria-pressed="' + (st.sala === nome) + '" style="border-top:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left">' +
-        "<h3>" + nome + '<span class="n">' + s.presenti + "</span></h3><small>" + (s.presenti === 1 ? "biglietto rilevato" : "biglietti rilevati") + "</small>" +
+      var offline = s.lettore_online === false ? '<small class="offline">Lettore non raggiungibile</small>' : "";
+      return '<button type="button" class="sala" data-sala="' + nome + '" aria-pressed="' + (st.sala === nome) + '">' +
+        "<h3>" + nome + '<span class="n">' + s.presenti + "</span></h3><small>" + (s.presenti === 1 ? "biglietto rilevato" : "biglietti rilevati") + "</small>" + offline +
         '<div class="punti">' + (punti + piu || '<span class="vuota">Nessuno rilevato</span>') + "</div></button>";
     }).join("");
   }
@@ -103,17 +105,16 @@
       d.eventi.forEach(function(e){ e._nuovo = prec !== null && e.id > prec; });
       if (nuovi) toast(nuovi === 1 ? "Nuovo evento ricevuto" : nuovi + " nuovi eventi ricevuti");
       var presenti = SALE.reduce(function(n, s){ return n + (d.sale[s] ? d.sale[s].presenti : 0); }, 0);
-      conta($("#k-presenti"), presenti); conta($("#k-biglietti"), d.visitatori.length);
+      conta($("#k-presenti"), presenti); conta($("#k-biglietti"), d.visti_oggi);
       conta($("#k-oggi"), d.oggi); conta($("#k-totale"), d.totale);
       disegnaSerie(d.serie); disegnaPianta(d);
     }
     var v = d.visitatori.filter(passa);
     $("#corpo-visitatori").innerHTML = v.length ? v.map(function(r){
-      var dentro = r.evento === "ENTRATA_NEL_RAGGIO";
       return '<tr><td class="epc">' + esc(r.epc) + '</td><td><span class="tag ' + classeSala(r.sala) + '"></span>' + esc(r.sala) +
-        '</td><td><span class="pill' + (dentro ? "" : " fuori") + '">' + (dentro ? "Rilevato" : "Fuori portata") +
-        '</span></td><td title="' + esc(r.ora) + '">' + fa(r.ricevuto_utc) + "</td></tr>";
-    }).join("") : '<tr><td colspan="4" class="vuoto">' + (d.visitatori.length ? "Nessun risultato con questo filtro" : "Nessun evento ricevuto. Appena un lettore invia dati compariranno qui.") + "</td></tr>";
+        '</td><td><span class="pill' + (r.presente ? "" : " fuori") + '">' + (r.presente ? "Rilevato ora" : "Non rilevato") +
+        '</span></td><td title="' + esc(r.ora) + '" data-ts="' + esc(r.visto_utc) + '">' + fa(r.visto_utc) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" class="vuoto">' + (d.visitatori.length ? "Nessun risultato con questo filtro" : "Nessun biglietto visto oggi. Appena un lettore invia dati compariranno qui.") + "</td></tr>";
     var e = d.eventi.filter(passa);
     $("#corpo-eventi").innerHTML = e.length ? e.map(function(r){
       return '<tr class="' + (r._nuovo ? "nuovo" : "") + '"><td>' + esc(r.ora) + '</td><td class="epc">' + esc(r.epc) +
@@ -137,9 +138,13 @@
     $("#stato-sotto").textContent = man ? "Controllo manuale: nessun orario automatico."
       : "Programma: " + c.da + "–" + c.a + ", " + giorniTesto(c.giorni) + ".";
     var sw = $("#interruttore");
-    sw.disabled = !man; sw.setAttribute("aria-checked", String(on));
-    sw.title = man ? "" : "In modalità programmata i sensori seguono l’orario. Passa a Manuale per usare l’interruttore.";
-    document.querySelectorAll(".modo button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.modo === c.modo)); });
+    sw.disabled = !man || !PUO; sw.setAttribute("aria-checked", String(on));
+    sw.title = !PUO ? "Il tuo ruolo non può modificare i sensori."
+      : man ? "" : "In modalità programmata i sensori seguono l’orario. Passa a Manuale per usare l’interruttore.";
+    document.querySelectorAll(".modo button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.modo === c.modo)); b.disabled = !PUO;
+    });
+    $("#programma").querySelectorAll("input, button").forEach(function(el){ el.disabled = !PUO; });
     $("#programma").hidden = man;
     if (!$("#programma").contains(document.activeElement)){
       $("#da").value = c.da; $("#a").value = c.a;
@@ -179,13 +184,14 @@
   function info(extra){
     $("#agg-info").innerHTML = "Ultimo aggiornamento: <strong>" + (st.ultima || "—") + "</strong>" + (extra ? "<br>" + extra : "");
   }
-  function aggiorna(){
-    if (st.inCorso) return Promise.resolve();
+  function aggiorna(){                         /* risolve a true se i dati sono arrivati */
+    if (st.inCorso) return Promise.resolve(null);   /* gia' in corso */
     st.inCorso = true;
     return chiama("GET", "/api/dati").then(function(d){
-      mostra(d); st.ultima = new Date().toLocaleTimeString("it-IT"); return caricaSensori();
-    }).catch(function(){ info("Aggiornamento non riuscito. Riprovo al prossimo turno."); })
-    .then(function(){ st.inCorso = false; st.rimasti = st.ogni; conto(); });
+      mostra(d); st.ultima = new Date().toLocaleTimeString("it-IT");
+      return caricaSensori().then(function(){ return true; });
+    }).catch(function(){ info("Aggiornamento non riuscito. Riprovo al prossimo turno."); return false; })
+    .then(function(ok){ st.inCorso = false; st.rimasti = st.ogni; if (ok) conto(); return ok; });
   }
   function conto(){ if (st.ogni > 0 && !st.inCorso) info("Prossimo aggiornamento tra " + st.rimasti + " s"); }
   function avvia(){
@@ -195,7 +201,6 @@
     st.timer = setInterval(function(){
       if (document.hidden) return;              /* tab in background: risparmia richieste */
       st.rimasti -= 1;
-      if (st.dati) { /* tiene vivi i "x s fa" senza chiamare il server */ }
       if (st.rimasti <= 0) aggiorna(); else conto();
     }, 1000);
   }
@@ -204,9 +209,15 @@
   $("#aggiorna-ora").addEventListener("click", function(){ aggiorna().then(avvia); });
   document.addEventListener("keydown", function(ev){
     if ((ev.key === "r" || ev.key === "R") && !ev.metaKey && !ev.ctrlKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
-      aggiorna().then(avvia); toast("Dati aggiornati");
+      aggiorna().then(function(ok){ avvia(); if (ok !== null) toast(ok ? "Dati aggiornati" : "Aggiornamento non riuscito"); });
     }
   });
+
+  /* tiene vivi i "x s fa" della tabella senza chiamare il server */
+  setInterval(function(){
+    if (document.hidden) return;
+    document.querySelectorAll("#corpo-visitatori [data-ts]").forEach(function(td){ td.textContent = fa(td.dataset.ts); });
+  }, 1000);
 
   var p = pref("museo-intervallo");
   if (p !== null && document.querySelector('#intervallo option[value="' + p + '"]')) st.ogni = Number(p);

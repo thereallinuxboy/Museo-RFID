@@ -21,5 +21,9 @@ application = ProxyFix(application, x_for=1, x_proto=1, x_host=1)
 
 if __name__ == "__main__":
     from werkzeug.serving import run_simple
-    run_simple("0.0.0.0", int(os.environ.get("PORT", 5000)), application,
-               use_reloader=True, use_debugger=True)
+    from condiviso import opzione_debug
+
+    # Di default solo su questo PC e senza debugger (MUSEO_DEBUG=1 per attivarlo in locale)
+    host, debug = opzione_debug()
+    run_simple(host, int(os.environ.get("PORT", 5000)), application,
+               use_reloader=debug, use_debugger=debug)
